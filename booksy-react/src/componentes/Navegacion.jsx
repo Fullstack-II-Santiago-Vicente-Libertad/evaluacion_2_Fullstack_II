@@ -1,10 +1,19 @@
 import { useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
-import { Badge, Container, Nav, Navbar } from 'react-bootstrap';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Badge, Button, Container, Nav, NavDropdown, Navbar } from 'react-bootstrap';
 import Imagen from './Imagen';
+import { useAuth } from '../contexto/AuthContext';
 
 function Navegacion({ cantidad }) {
   const [abierta, setAbierta] = useState(false);
+  const { usuario, cerrarSesion } = useAuth();
+  const navigate = useNavigate();
+
+  function salir() {
+    cerrarSesion();
+    setAbierta(false);
+    navigate('/');
+  }
   return (
     <Navbar expand="md" expanded={abierta} onToggle={setAbierta} className="navegacion" aria-label="Navegación principal">
       <Container>
@@ -19,8 +28,15 @@ function Navegacion({ cantidad }) {
             <Nav.Link as={NavLink} to="/nosotros">Nosotros</Nav.Link>
             <Nav.Link as={NavLink} to="/contacto">Contacto</Nav.Link>
           </Nav>
-          <Nav onSelect={() => setAbierta(false)}>
+          <Nav className="align-items-md-center gap-2" onSelect={() => setAbierta(false)}>
             <Nav.Link as={NavLink} to="/carrito">Carrito <Badge bg="dark">{cantidad}</Badge></Nav.Link>
+            {usuario
+              ? <NavDropdown title={`Hola, ${usuario.nombre}`} id="menu-usuario" align="end">
+                <NavDropdown.ItemText className="small text-muted">{usuario.email}</NavDropdown.ItemText>
+                <NavDropdown.Divider />
+                <NavDropdown.Item as="button" onClick={salir}>Cerrar sesión</NavDropdown.Item>
+              </NavDropdown>
+              : <Button as={Link} to="/login" variant="outline-dark" size="sm" onClick={() => setAbierta(false)}>Iniciar sesión</Button>}
           </Nav>
         </Navbar.Collapse>
       </Container>

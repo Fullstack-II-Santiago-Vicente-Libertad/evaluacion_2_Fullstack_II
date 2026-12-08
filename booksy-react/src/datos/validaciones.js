@@ -1,5 +1,13 @@
+// Formato de correo: usuario@dominio.ext
+// - usuario: letras, números y . _ % + - (sin punto al inicio, al final ni dos seguidos)
+// - dominio: etiquetas separadas por punto, sin guion al inicio/fin de cada una
+// - extensión: solo letras, mínimo 2 (cl, com, net...)
+// La misma expresión está en los DTO de ms-usuarios.
+export const PATRON_CORREO = /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/;
+
 export function correoValido(correo) {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo.trim());
+  const limpio = correo.trim();
+  return limpio.length <= 100 && PATRON_CORREO.test(limpio);
 }
 
 export function telefonoValido(telefono) {
@@ -35,4 +43,43 @@ export function validarEnvio(datos) {
     return 'Debes ingresar la dirección y la comuna de entrega.';
   }
   return '';
+}
+
+// Reglas de contraseña segura. Las usan la validación al enviar y la lista
+// que se pinta en rojo/verde mientras el usuario escribe.
+// Deben coincidir con el @Pattern de los DTO de ms-usuarios.
+export const REQUISITOS_PASSWORD = [
+  { id: 'largo', texto: 'Al menos 8 caracteres', cumple: (password) => password.length >= 8 },
+  { id: 'mayuscula', texto: 'Una letra mayúscula', cumple: (password) => /\p{Lu}/u.test(password) },
+  { id: 'numero', texto: 'Un número', cumple: (password) => /\d/.test(password) },
+  { id: 'especial', texto: 'Un carácter especial (ej. ! @ # $ % *)', cumple: (password) => /[^\p{L}\p{N}\s]/u.test(password) },
+];
+
+export function passwordSegura(password) {
+  return REQUISITOS_PASSWORD.every((requisito) => requisito.cumple(password));
+}
+
+function validarPasswords(password, confirmarPassword) {
+  const pendiente = REQUISITOS_PASSWORD.find((requisito) => !requisito.cumple(password));
+  if (pendiente) return `La contraseña no cumple: ${pendiente.texto.toLowerCase()}.`;
+  if (password !== confirmarPassword) return 'Las contraseñas no coinciden.';
+  return '';
+}
+
+export function validarLogin(datos) {
+  if (!correoValido(datos.correo)) return 'Ingresa un correo válido.';
+  if (!datos.password) return 'Debes ingresar tu contraseña.';
+  return '';
+}
+
+export function validarRegistro(datos) {
+  if (!datos.nombre.trim()) return 'Debes ingresar tu nombre.';
+  if (datos.nombre.trim().length > 100) return 'El nombre excede el máximo de 100 caracteres.';
+  if (!correoValido(datos.correo)) return 'Ingresa un correo válido.';
+  return validarPasswords(datos.password, datos.confirmarPassword);
+}
+
+export function validarRecuperar(datos) {
+  if (!correoValido(datos.correo)) return 'Ingresa un correo válido.';
+  return validarPasswords(datos.password, datos.confirmarPassword);
 }

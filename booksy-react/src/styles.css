@@ -19,6 +19,7 @@ h1 { font-size: 2rem; margin-bottom: 1rem; }
 .aviso-carrito { min-height: 1.5rem; }
 .precio { font-size: 1.2rem; font-weight: bold; }
 .formulario-mediano { max-width: 780px; }
+.formulario-auth { max-width: 420px; margin: 0 auto; }
 .imagen-pendiente { display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 1rem; background-color: #e6e5e1; border: 1px solid #bb9f9f; }
 .imagen-pendiente small { margin-top: .5rem; }
 footer { background-color: #222; color: white; font-size: .85rem; }
@@ -36,3 +37,11 @@ footer { background-color: #222; color: white; font-size: .85rem; }
   h1 { font-size: 1.65rem; }
   .bienvenida { padding: 1rem; }
 }
+
+/* Formularios de sesión */
+.boton-ver-password { display: flex; align-items: center; }
+.requisitos-password { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .875rem; }
+.requisitos-password li { transition: color .2s ease; }
+.requisitos-password li.pendiente { color: #c62828; }
+.requisitos-password li.cumple { color: #1b7a38; font-weight: 500; }
+.aviso-global { z-index: 1080; }

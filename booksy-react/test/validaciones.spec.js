@@ -1,4 +1,4 @@
-import { correoValido, telefonoValido, validarContacto, validarEnvio } from '../src/datos/validaciones';
+import { REQUISITOS_PASSWORD, correoValido, passwordSegura, telefonoValido, validarContacto, validarEnvio, validarLogin, validarRecuperar, validarRegistro } from '../src/datos/validaciones';
 
 const datos = { nombre: 'Ana Pérez', telefono: '+56 9 1234 5678', correo: 'ana@gmail.com', motivo: 'Consulta por un libro' };
 
@@ -24,5 +24,47 @@ describe('Validaciones de formularios', () => {
     expect(validarEnvio({ ...cliente, direccion: 'Calle Uno' })).toContain('comuna');
     expect(validarEnvio({ ...cliente, direccion: 'Calle Uno', comuna: 'Santiago' })).toBe('');
     expect(validarEnvio({ ...cliente, entrega: 'retiro' })).toBe('');
+  });
+  it('valida el login con correo y contraseña', () => {
+    expect(validarLogin({ correo: 'ana@gmail.com', password: '1234' })).toBe('');
+    expect(validarLogin({ correo: 'ana', password: '1234' })).toContain('correo');
+    expect(validarLogin({ correo: 'ana@gmail.com', password: '' })).toContain('contraseña');
+  });
+  it('valida el registro: nombre, correo, reglas y coincidencia de contraseñas', () => {
+    const registro = { nombre: 'Ana', correo: 'ana@gmail.com', password: 'Clave#2024', confirmarPassword: 'Clave#2024' };
+    expect(validarRegistro(registro)).toBe('');
+    expect(validarRegistro({ ...registro, nombre: '  ' })).toContain('nombre');
+    expect(validarRegistro({ ...registro, correo: 'x@' })).toContain('correo');
+    expect(validarRegistro({ ...registro, password: 'Ab#1', confirmarPassword: 'Ab#1' })).toContain('8 caracteres');
+    expect(validarRegistro({ ...registro, confirmarPassword: 'Clave#2025' })).toContain('no coinciden');
+  });
+  it('exige 8 caracteres, una mayúscula, un número y un carácter especial', () => {
+    expect(passwordSegura('Clave#2024')).toBeTrue();
+    expect(passwordSegura('Ñandú#2024')).toBeTrue();
+    expect(passwordSegura('Ab#1')).toBeFalse();
+    expect(passwordSegura('clave#2024')).toBeFalse();
+    expect(passwordSegura('Clave#clave')).toBeFalse();
+    expect(passwordSegura('Clave2024')).toBeFalse();
+    expect(passwordSegura('Clave 2024')).toBeFalse();
+    const cumplidas = (password) => REQUISITOS_PASSWORD.filter((requisito) => requisito.cumple(password)).map((requisito) => requisito.id);
+    expect(cumplidas('')).toEqual([]);
+    expect(cumplidas('abcdefgh')).toEqual(['largo']);
+    expect(cumplidas('Abcdefg1')).toEqual(['largo', 'mayuscula', 'numero']);
+  });
+  it('acepta solo correos con formato usuario@dominio.ext', () => {
+    ['ana@gmail.com', 'ana.perez@duocuc.cl', 'ana_p+libros@mail.empresa.cl', ' ana@gmail.com '].forEach((correo) => expect(correoValido(correo)).withContext(correo).toBeTrue());
+    ['ana', 'ana@', 'ana@gmail', 'ana@gmail.c', 'ana@@gmail.com', 'ana perez@gmail.com', '.ana@gmail.com', 'ana.@gmail.com',
+      'ana..perez@gmail.com', 'ana@-gmail.com', 'ana@gmail-.com', 'ana@gmail..com', 'ana@gmail.com1', `${'a'.repeat(96)}@x.cl`]
+      .forEach((correo) => expect(correoValido(correo)).withContext(correo).toBeFalse());
+  });
+  it('valida la recuperación de contraseña', () => {
+    const datos = { correo: 'ana@gmail.com', password: 'Nueva#2024', confirmarPassword: 'Nueva#2024' };
+    expect(validarRecuperar(datos)).toBe('');
+    expect(validarRecuperar({ ...datos, correo: '' })).toContain('correo');
+    expect(validarRecuperar({ ...datos, password: 'nueva2024', confirmarPassword: 'nueva2024' })).toContain('mayúscula');
+    expect(validarRecuperar({ ...datos, confirmarPassword: 'Nueva#2025' })).toContain('no coinciden');
+  });
+  it('el login no exige las reglas de contraseña segura (usuarios antiguos)', () => {
+    expect(validarLogin({ correo: 'admin@booksyspa.cl', password: 'admin1234' })).toBe('');
   });
 });

@@ -12,6 +12,11 @@ import Nosotros from './paginas/Nosotros';
 import Checkout from './paginas/Checkout';
 import Boleta from './paginas/Boleta';
 import PagoError from './paginas/PagoError';
+import Login from './paginas/Login';
+import Registro from './paginas/Registro';
+import RecuperarPassword from './paginas/RecuperarPassword';
+import { AuthProvider } from './contexto/AuthContext';
+import AvisoGlobal from './componentes/AvisoGlobal';
 import { agregarProducto, cambiarCantidad } from './datos/carrito';
 import { obtenerProductos, obtenerCarrito, guardarCarrito, crearPedido } from './datos/tienda';
 
@@ -38,8 +43,9 @@ function App() {
   }
   const cantidad = carrito.reduce((total, item) => total + item.cantidad, 0);
 
-  return <div className="aplicacion">
+  return <AuthProvider><div className="aplicacion">
     <Navegacion cantidad={cantidad} />
+    <AvisoGlobal />
     <Container as="main" className="py-4 mb-4">
       <Routes>
         <Route path="/" element={<Inicio productos={productos} carrito={carrito} onAgregar={agregar} />} />
@@ -51,11 +57,14 @@ function App() {
         <Route path="/checkout" element={<Checkout carrito={carrito} productos={productos} onComprar={comprar} />} />
         <Route path="/compra-exitosa/:id" element={<Boleta />} />
         <Route path="/pago-error" element={<PagoError carrito={carrito} productos={productos} />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/registro" element={<Registro />} />
+        <Route path="/recuperar-password" element={<RecuperarPassword />} />
         <Route path="*" element={<><h1>Página no encontrada</h1><Link to="/">Volver al inicio</Link></>} />
       </Routes>
     </Container>
     <PiePagina completo />
-  </div>;
+  </div></AuthProvider>;
 }
 
 export default App;

@@ -3,6 +3,9 @@ import { MemoryRouter } from 'react-router-dom';
 import TarjetaProducto from '../src/componentes/TarjetaProducto';
 import Productos from '../src/paginas/Productos';
 import { obtenerProductos } from '../src/datos/tienda';
+import CampoPassword from '../src/componentes/CampoPassword';
+import RequisitosPassword, { IndicadorCoinciden } from '../src/componentes/RequisitosPassword';
+import Registro from '../src/paginas/Registro';
 
 function conRouter(componente) {
   return render(<MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>{componente}</MemoryRouter>);
@@ -54,5 +57,48 @@ describe('Componentes del catálogo', () => {
     expect(agregar).toHaveBeenCalledOnceWith(producto);
     expect(screen.getByRole('status').textContent).toContain('añadido al carrito');
     expect(screen.getByRole('status').closest('.tarjeta-producto')).not.toBeNull();
+  });
+});
+
+describe('Formularios de sesión', () => {
+  afterEach(cleanup);
+
+  it('pinta cada requisito en rojo y lo pasa a verde cuando se cumple', () => {
+    const { rerender } = render(<RequisitosPassword password="" />);
+    expect(document.querySelectorAll('.requisitos-password .pendiente').length).toBe(4);
+    rerender(<RequisitosPassword password="Abcdefg1" />);
+    expect(document.querySelectorAll('.requisitos-password .cumple').length).toBe(3);
+    expect(document.querySelector('.requisitos-password .pendiente').textContent).toContain('carácter especial');
+    rerender(<RequisitosPassword password="Abcdefg1!" />);
+    expect(document.querySelectorAll('.requisitos-password .cumple').length).toBe(4);
+  });
+
+  it('indica si las contraseñas coinciden', () => {
+    const { rerender, container } = render(<IndicadorCoinciden password="Clave#2024" confirmar="" />);
+    expect(container.textContent).toBe('');
+    rerender(<IndicadorCoinciden password="Clave#2024" confirmar="Clave#20" />);
+    expect(container.querySelector('.pendiente').textContent).toContain('no coinciden');
+    rerender(<IndicadorCoinciden password="Clave#2024" confirmar="Clave#2024" />);
+    expect(container.querySelector('.cumple').textContent).toContain('coinciden');
+  });
+
+  it('el botón del ojo muestra y oculta la contraseña', () => {
+    render(<CampoPassword id="p" label="Contraseña" value="secreta" onChange={() => {}} />);
+    const campo = screen.getByLabelText('Contraseña', { selector: 'input' });
+    expect(campo.type).toBe('password');
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar contraseña' }));
+    expect(campo.type).toBe('text');
+    fireEvent.click(screen.getByRole('button', { name: 'Ocultar contraseña' }));
+    expect(campo.type).toBe('password');
+  });
+
+  it('el registro no se envía si la contraseña no cumple las reglas', () => {
+    conRouter(<Registro />);
+    fireEvent.change(screen.getByLabelText('Nombre'), { target: { value: 'Ana' } });
+    fireEvent.change(screen.getByLabelText('Correo'), { target: { value: 'ana@gmail.com' } });
+    fireEvent.change(screen.getByLabelText('Contraseña', { selector: 'input' }), { target: { value: 'clave123' } });
+    fireEvent.change(screen.getByLabelText('Confirmar contraseña', { selector: 'input' }), { target: { value: 'clave123' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Crear cuenta' }));
+    expect(screen.getByRole('alert').textContent).toContain('mayúscula');
   });
 });
