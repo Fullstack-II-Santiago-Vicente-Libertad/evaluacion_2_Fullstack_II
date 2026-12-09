@@ -34,6 +34,7 @@ function Navegacion({ cantidad }) {
               ? <NavDropdown title={`Hola, ${usuario.nombre}`} id="menu-usuario" align="end">
                 <NavDropdown.ItemText className="small text-muted">{usuario.email}</NavDropdown.ItemText>
                 <NavDropdown.Divider />
+                {usuario.rol === 'ADMIN' && <NavDropdown.Item as={Link} to="/libros/nuevo" onClick={() => setAbierta(false)}>Registrar libro</NavDropdown.Item>}
                 <NavDropdown.Item as="button" onClick={salir}>Cerrar sesión</NavDropdown.Item>
               </NavDropdown>
               : <Button as={Link} to="/login" variant="outline-dark" size="sm" onClick={() => setAbierta(false)}>Iniciar sesión</Button>}

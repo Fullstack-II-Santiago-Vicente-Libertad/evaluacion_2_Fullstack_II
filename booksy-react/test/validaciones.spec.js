@@ -1,4 +1,4 @@
-import { REQUISITOS_PASSWORD, correoValido, passwordSegura, telefonoValido, validarContacto, validarEnvio, validarLogin, validarRecuperar, validarRegistro } from '../src/datos/validaciones';
+import { REQUISITOS_PASSWORD, correoValido, passwordSegura, telefonoValido, validarContacto, validarEnvio, validarLogin, validarRecuperar, validarRegistro, validarLibroNuevo } from '../src/datos/validaciones';
 
 const datos = { nombre: 'Ana Pérez', telefono: '+56 9 1234 5678', correo: 'ana@gmail.com', motivo: 'Consulta por un libro' };
 
@@ -66,5 +66,35 @@ describe('Validaciones de formularios', () => {
   });
   it('el login no exige las reglas de contraseña segura (usuarios antiguos)', () => {
     expect(validarLogin({ correo: 'admin@booksyspa.cl', password: 'admin1234' })).toBe('');
+  });
+});
+
+describe('Validación de Registrar libro', () => {
+  const base = {
+    libro: { titulo: 'Libro', isbn: '978-0-00-000000-1', precio: '1000', fechaPublicacion: '', urlDescarga: '', descripcion: '' },
+    idAutor: '1', autorNuevo: { nombre: '', apellido: '' },
+    idCategoria: '3', categoriaNueva: { nombre: '' },
+  };
+  const con = (cambios) => ({ ...base, ...cambios, libro: { ...base.libro, ...cambios.libro } });
+
+  it('acepta un libro completo con autor y categoría existentes', () => {
+    expect(validarLibroNuevo(base)).toBe('');
+  });
+  it('exige título, ISBN y precio mayor que 0', () => {
+    expect(validarLibroNuevo(con({ libro: { titulo: ' ' } }))).toContain('título');
+    expect(validarLibroNuevo(con({ libro: { isbn: '' } }))).toContain('ISBN');
+    expect(validarLibroNuevo(con({ libro: { isbn: 'abc' } }))).toContain('ISBN');
+    expect(validarLibroNuevo(con({ libro: { precio: '0' } }))).toContain('precio');
+    expect(validarLibroNuevo(con({ libro: { precio: '' } }))).toContain('precio');
+  });
+  it('valida la URL solo si se ingresó', () => {
+    expect(validarLibroNuevo(con({ libro: { urlDescarga: 'no-es-url' } }))).toContain('URL');
+    expect(validarLibroNuevo(con({ libro: { urlDescarga: 'https://booksy.cl/libro.pdf' } }))).toBe('');
+  });
+  it('exige nombre y apellido si el autor es nuevo, y nombre si la categoría es nueva', () => {
+    expect(validarLibroNuevo(con({ idAutor: '' }))).toContain('autor');
+    expect(validarLibroNuevo(con({ idAutor: 'nuevo', autorNuevo: { nombre: 'Ana', apellido: '' } }))).toContain('apellido');
+    expect(validarLibroNuevo(con({ idAutor: 'nuevo', autorNuevo: { nombre: 'Ana', apellido: 'Pérez' } }))).toBe('');
+    expect(validarLibroNuevo(con({ idCategoria: 'nuevo', categoriaNueva: { nombre: ' ' } }))).toContain('categoría');
   });
 });

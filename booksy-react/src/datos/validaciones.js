@@ -83,3 +83,36 @@ export function validarRecuperar(datos) {
   if (!correoValido(datos.correo)) return 'Ingresa un correo válido.';
   return validarPasswords(datos.password, datos.confirmarPassword);
 }
+
+// Valores especiales de los desplegables de autor y categoría.
+export const NUEVO = 'nuevo';
+
+function urlValida(texto) {
+  try {
+    const url = new URL(texto);
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+// Valida el formulario "Registrar libro" según lo que exige la API de Booksy.
+// datos = { libro: {...}, idAutor, autorNuevo: {...}, idCategoria, categoriaNueva: {...} }
+export function validarLibroNuevo({ libro, idAutor, autorNuevo, idCategoria, categoriaNueva }) {
+  if (!libro.titulo.trim()) return 'Debes ingresar el título del libro.';
+  if (!libro.isbn.trim()) return 'Debes ingresar el ISBN.';
+  if (!/^[0-9Xx-]{10,17}$/.test(libro.isbn.trim())) return 'El ISBN solo puede tener números, guiones o X (10 a 17 caracteres).';
+  const precio = Number(libro.precio);
+  if (libro.precio === '' || !Number.isFinite(precio) || precio <= 0) return 'El precio debe ser mayor que 0.';
+  if (libro.urlDescarga.trim() && !urlValida(libro.urlDescarga.trim())) return 'La URL de descarga no es válida (debe comenzar con http:// o https://).';
+
+  if (!idAutor) return 'Selecciona un autor.';
+  if (idAutor === NUEVO) {
+    if (!autorNuevo.nombre.trim()) return 'Debes ingresar el nombre del nuevo autor.';
+    if (!autorNuevo.apellido.trim()) return 'Debes ingresar el apellido del nuevo autor.';
+  }
+
+  if (!idCategoria) return 'Selecciona una categoría.';
+  if (idCategoria === NUEVO && !categoriaNueva.nombre.trim()) return 'Debes ingresar el nombre de la nueva categoría.';
+  return '';
+}

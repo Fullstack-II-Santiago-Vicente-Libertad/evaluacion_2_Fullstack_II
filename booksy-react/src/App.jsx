@@ -15,6 +15,7 @@ import PagoError from './paginas/PagoError';
 import Login from './paginas/Login';
 import Registro from './paginas/Registro';
 import RecuperarPassword from './paginas/RecuperarPassword';
+import RegistrarLibro from './paginas/RegistrarLibro';
 import { AuthProvider } from './contexto/AuthContext';
 import AvisoGlobal from './componentes/AvisoGlobal';
 import { agregarProducto, cambiarCantidad } from './datos/carrito';
@@ -60,6 +61,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/recuperar-password" element={<RecuperarPassword />} />
+        <Route path="/libros/nuevo" element={<RegistrarLibro />} />
         <Route path="*" element={<><h1>Página no encontrada</h1><Link to="/">Volver al inicio</Link></>} />
       </Routes>
     </Container>
