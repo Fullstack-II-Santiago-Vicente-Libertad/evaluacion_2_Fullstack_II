@@ -87,24 +87,24 @@ export function validarRecuperar(datos) {
 // Valores especiales de los desplegables de autor y categoría.
 export const NUEVO = 'nuevo';
 
-function urlValida(texto) {
-  try {
-    const url = new URL(texto);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
+// Portada del libro: debe coincidir con lo que acepta vite-plugins/subirPortadas.js.
+export const TIPOS_PORTADA = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+export const TAMANO_MAXIMO_PORTADA = 5 * 1024 * 1024;
 
 // Valida el formulario "Registrar libro" según lo que exige la API de Booksy.
 // datos = { libro: {...}, idAutor, autorNuevo: {...}, idCategoria, categoriaNueva: {...} }
 export function validarLibroNuevo({ libro, idAutor, autorNuevo, idCategoria, categoriaNueva }) {
   if (!libro.titulo.trim()) return 'Debes ingresar el título del libro.';
   if (!libro.isbn.trim()) return 'Debes ingresar el ISBN.';
-  if (!/^[0-9Xx-]{10,17}$/.test(libro.isbn.trim())) return 'El ISBN solo puede tener números, guiones o X (10 a 17 caracteres).';
+  // ISBN-13 (13 dígitos) o ISBN-10 (10 caracteres, el último puede ser X); los guiones son opcionales.
+  const isbnSinGuiones = libro.isbn.trim().replace(/-/g, '');
+  if (!/^(\d{13}|\d{9}[\dXx])$/.test(isbnSinGuiones)) return 'El ISBN debe tener 13 dígitos (o 10 si es antiguo), con o sin guiones. Ej.: 978-956-12-3456-7.';
   const precio = Number(libro.precio);
   if (libro.precio === '' || !Number.isFinite(precio) || precio <= 0) return 'El precio debe ser mayor que 0.';
-  if (libro.urlDescarga.trim() && !urlValida(libro.urlDescarga.trim())) return 'La URL de descarga no es válida (debe comenzar con http:// o https://).';
+  if (libro.stock === '' || !Number.isInteger(Number(libro.stock)) || Number(libro.stock) < 0) return 'El stock debe ser un número entero mayor o igual a 0.';
+  if (!libro.portada) return 'Debes subir una foto de portada.';
+  if (!TIPOS_PORTADA.includes(libro.portada.type)) return 'La portada debe ser una imagen JPG, PNG, WEBP o GIF.';
+  if (libro.portada.size > TAMANO_MAXIMO_PORTADA) return 'La portada supera el máximo de 5 MB.';
 
   if (!idAutor) return 'Selecciona un autor.';
   if (idAutor === NUEVO) {

@@ -1,5 +1,5 @@
 import { agregarProducto, cambiarCantidad, totalCarrito } from '../src/datos/carrito';
-import { obtenerProductos, crearPedido, obtenerPedidos } from '../src/datos/tienda';
+import { obtenerProductos, crearPedido, obtenerPedidos, agregarAlCatalogo } from '../src/datos/tienda';
 
 const cliente = { nombre: 'Ana Pérez', correo: 'ana@gmail.com', telefono: '+56 9 1234 5678', direccion: 'Calle Uno 123', comuna: 'Santiago', entrega: 'despacho' };
 
@@ -37,5 +37,21 @@ describe('Datos del catálogo, carrito y pedidos', () => {
     expect(retiro.total).toBe(8000);
     expect(obtenerPedidos().length).toBe(2);
     expect(obtenerProductos()[0].stock).toBe(5);
+  });
+});
+
+describe('Catálogo con libros registrados', () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => localStorage.clear());
+
+  it('agrega el libro al final del catálogo con un id nuevo y lo conserva', () => {
+    const antes = obtenerProductos();
+    const libro = { nombre: 'Libro nuevo', autor: 'Ana Pérez', categoria: 'Poesía', precio: 9990, imagen: '/assets/libro-nuevo.jpg', stock: 3 };
+    const despues = agregarAlCatalogo(libro);
+    expect(despues.length).toBe(antes.length + 1);
+    const agregado = despues[despues.length - 1];
+    expect(agregado).toEqual(jasmine.objectContaining(libro));
+    expect(agregado.id).toBe(Math.max(...antes.map((p) => p.id)) + 1);
+    expect(obtenerProductos().find((p) => p.id === agregado.id).imagen).toBe('/assets/libro-nuevo.jpg');
   });
 });

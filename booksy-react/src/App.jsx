@@ -19,7 +19,7 @@ import RegistrarLibro from './paginas/RegistrarLibro';
 import { AuthProvider } from './contexto/AuthContext';
 import AvisoGlobal from './componentes/AvisoGlobal';
 import { agregarProducto, cambiarCantidad } from './datos/carrito';
-import { obtenerProductos, obtenerCarrito, guardarCarrito, crearPedido } from './datos/tienda';
+import { obtenerProductos, obtenerCarrito, guardarCarrito, crearPedido, agregarAlCatalogo } from './datos/tienda';
 
 function App() {
   // El padre comparte los datos con los hijos mediante props.
@@ -61,7 +61,7 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/recuperar-password" element={<RecuperarPassword />} />
-        <Route path="/libros/nuevo" element={<RegistrarLibro />} />
+        <Route path="/libros/nuevo" element={<RegistrarLibro onRegistrado={(libro) => setProductos(agregarAlCatalogo(libro))} />} />
         <Route path="*" element={<><h1>Página no encontrada</h1><Link to="/">Volver al inicio</Link></>} />
       </Routes>
     </Container>

@@ -71,7 +71,7 @@ describe('Validaciones de formularios', () => {
 
 describe('Validación de Registrar libro', () => {
   const base = {
-    libro: { titulo: 'Libro', isbn: '978-0-00-000000-1', precio: '1000', fechaPublicacion: '', urlDescarga: '', descripcion: '' },
+    libro: { titulo: 'Libro', isbn: '978-0-00-000000-1', precio: '1000', stock: '5', fechaPublicacion: '', descripcion: '', portada: { type: 'image/jpeg', size: 2048 } },
     idAutor: '1', autorNuevo: { nombre: '', apellido: '' },
     idCategoria: '3', categoriaNueva: { nombre: '' },
   };
@@ -87,9 +87,22 @@ describe('Validación de Registrar libro', () => {
     expect(validarLibroNuevo(con({ libro: { precio: '0' } }))).toContain('precio');
     expect(validarLibroNuevo(con({ libro: { precio: '' } }))).toContain('precio');
   });
-  it('valida la URL solo si se ingresó', () => {
-    expect(validarLibroNuevo(con({ libro: { urlDescarga: 'no-es-url' } }))).toContain('URL');
-    expect(validarLibroNuevo(con({ libro: { urlDescarga: 'https://booksy.cl/libro.pdf' } }))).toBe('');
+  it('acepta ISBN de 13 o 10 dígitos, con o sin guiones', () => {
+    expect(validarLibroNuevo(con({ libro: { isbn: '9789561234567' } }))).toBe('');
+    expect(validarLibroNuevo(con({ libro: { isbn: '978-956-12-3456-7' } }))).toBe('');
+    expect(validarLibroNuevo(con({ libro: { isbn: '0-306-40615-X' } }))).toBe('');
+    expect(validarLibroNuevo(con({ libro: { isbn: '978-956-12-345' } }))).toContain('13 dígitos');
+    expect(validarLibroNuevo(con({ libro: { isbn: '97895612345678' } }))).toContain('13 dígitos');
+    expect(validarLibroNuevo(con({ libro: { isbn: '978X561234567' } }))).toContain('13 dígitos');
+  });
+  it('exige stock entero y una portada de imagen de hasta 5 MB', () => {
+    expect(validarLibroNuevo(con({ libro: { stock: '' } }))).toContain('stock');
+    expect(validarLibroNuevo(con({ libro: { stock: '-1' } }))).toContain('stock');
+    expect(validarLibroNuevo(con({ libro: { stock: '2.5' } }))).toContain('stock');
+    expect(validarLibroNuevo(con({ libro: { stock: '0' } }))).toBe('');
+    expect(validarLibroNuevo(con({ libro: { portada: null } }))).toContain('portada');
+    expect(validarLibroNuevo(con({ libro: { portada: { type: 'application/pdf', size: 10 } } }))).toContain('JPG');
+    expect(validarLibroNuevo(con({ libro: { portada: { type: 'image/png', size: 6 * 1024 * 1024 } } }))).toContain('5 MB');
   });
   it('exige nombre y apellido si el autor es nuevo, y nombre si la categoría es nueva', () => {
     expect(validarLibroNuevo(con({ idAutor: '' }))).toContain('autor');

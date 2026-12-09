@@ -21,7 +21,14 @@ h1 { font-size: 2rem; margin-bottom: 1rem; }
 .formulario-mediano { max-width: 780px; }
 .formulario-auth { max-width: 420px; margin: 0 auto; }
 .formulario-libro { max-width: 760px; margin: 0 auto; }
-.formulario-libro .seccion-nueva { border-left: 3px solid #0d6efd; padding-left: 1rem; margin-bottom: 1rem; }
+.formulario-libro .seccion-formulario { background-color: #fff; border: 1px solid #d7cdca; border-radius: .375rem; padding: 1.25rem 1.5rem 1.5rem; margin-bottom: 1.5rem; }
+.formulario-libro .seccion-formulario legend { font-size: 1.15rem; font-weight: bold; margin-bottom: .75rem; }
+.formulario-libro .seccion-nueva { border-left: 3px solid #0d6efd; padding-left: 1rem; margin-top: .5rem; }
+.formulario-libro .seccion-nueva + .seccion-nueva { margin-top: 1.5rem; }
+.formulario-libro .titulo-seccion-nueva { font-weight: bold; margin-bottom: .75rem; }
+.selector-portada { display: flex; gap: 1rem; align-items: flex-start; }
+.vista-portada { flex: 0 0 90px; height: 120px; display: flex; align-items: center; justify-content: center; background-color: #f1f0ec; border: 1px dashed #bb9f9f; border-radius: .25rem; font-size: .75rem; color: #6c5b5e; overflow: hidden; }
+.vista-portada img { width: 100%; height: 100%; object-fit: contain; }
 .imagen-pendiente { display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 1rem; background-color: #e6e5e1; border: 1px solid #bb9f9f; }
 .imagen-pendiente small { margin-top: .5rem; }
 footer { background-color: #222; color: white; font-size: .85rem; }

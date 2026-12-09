@@ -23,6 +23,15 @@ export function obtenerProductos() {
     categoria: producto.categoria || listaProductos.find((libro) => libro.id === producto.id)?.categoria || 'Sin categoría',
   }));
 }
+// Agrega al catálogo de la tienda un libro registrado en Booksy (con su portada y stock).
+// Devuelve el catálogo actualizado para que App lo pase a las páginas.
+export function agregarAlCatalogo(libro) {
+  const productos = obtenerProductos();
+  const producto = { ...libro, id: Math.max(0, ...productos.map((item) => item.id)) + 1 };
+  const actualizados = [...productos, producto];
+  guardar('booksy_simple_productos', actualizados);
+  return actualizados;
+}
 export function obtenerPedidos() { return leer('booksy_simple_pedidos', []); }
 export function obtenerMensajes() { return leer('booksy_simple_mensajes', []); }
 export function obtenerCarrito() { return leer('booksy_simple_carrito', []); }

@@ -23,30 +23,30 @@
         <div class='clearfix'>
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">90% </span>
+                <span class="strong">90.52% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>81/90</span>
+                <span class='fraction'>86/95</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">88.15% </span>
+                <span class="strong">88.88% </span>
                 <span class="quiet">Branches</span>
-                <span class='fraction'>67/76</span>
+                <span class='fraction'>72/81</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>18/18</span>
+                <span class='fraction'>17/17</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>61/61</span>
+                <span class='fraction'>63/63</span>
             </div>
         
             
@@ -271,33 +271,33 @@
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">2x</span>
-<span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">27x</span>
+<span class="cline-any cline-yes">25x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">16x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">24x</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-yes">20x</span>
+<span class="cline-any cline-yes">18x</span>
+<span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-yes">14x</span>
 <span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">12x</span>
-<span class="cline-any cline-yes">12x</span>
+<span class="cline-any cline-yes">11x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-yes">4x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">10x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">10x</span>
 <span class="cline-any cline-yes">9x</span>
-<span class="cline-any cline-yes">8x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-yes">4x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-yes">7x</span>
-<span class="cline-any cline-yes">6x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">// Formato de correo: usuario@dominio.ext
 // - usuario: letras, números y . _ % + - (sin punto al inicio, al final ni dos seguidos)
@@ -388,24 +388,24 @@ export function validarRecuperar(datos) {
 // Valores especiales de los desplegables de autor y categoría.
 export const NUEVO = 'nuevo';
 &nbsp;
-function urlValida(texto) {
-  try {
-    const url = new URL(texto);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
-}
+// Portada del libro: debe coincidir con lo que acepta vite-plugins/subirPortadas.js.
+export const TIPOS_PORTADA = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+export const TAMANO_MAXIMO_PORTADA = 5 * 1024 * 1024;
 &nbsp;
 // Valida el formulario "Registrar libro" según lo que exige la API de Booksy.
 // datos = { libro: {...}, idAutor, autorNuevo: {...}, idCategoria, categoriaNueva: {...} }
 export function validarLibroNuevo({ libro, idAutor, autorNuevo, idCategoria, categoriaNueva }) {
   if (!libro.titulo.trim()) return 'Debes ingresar el título del libro.';
   if (!libro.isbn.trim()) return 'Debes ingresar el ISBN.';
-  if (!/^[0-9Xx-]{10,17}$/.test(libro.isbn.trim())) return 'El ISBN solo puede tener números, guiones o X (10 a 17 caracteres).';
+  // ISBN-13 (13 dígitos) o ISBN-10 (10 caracteres, el último puede ser X); los guiones son opcionales.
+  const isbnSinGuiones = libro.isbn.trim().replace(/-/g, '');
+  if (!/^(\d{13}|\d{9}[\dXx])$/.test(isbnSinGuiones)) return 'El ISBN debe tener 13 dígitos (o 10 si es antiguo), con o sin guiones. Ej.: 978-956-12-3456-7.';
   const precio = Number(libro.precio);
   if (libro.precio === '' || !Number.isFinite(precio) || precio &lt;= 0) return 'El precio debe ser mayor que 0.';
-  if (libro.urlDescarga.trim() &amp;&amp; !urlValida(libro.urlDescarga.trim())) return 'La URL de descarga no es válida (debe comenzar con http:// o https://).';
+  if (libro.stock === '' || !Number.isInteger(Number(libro.stock)) || Number(libro.stock) &lt; 0) return 'El stock debe ser un número entero mayor o igual a 0.';
+  if (!libro.portada) return 'Debes subir una foto de portada.';
+  if (!TIPOS_PORTADA.includes(libro.portada.type)) return 'La portada debe ser una imagen JPG, PNG, WEBP o GIF.';
+  if (libro.portada.size &gt; TAMANO_MAXIMO_PORTADA) return 'La portada supera el máximo de 5 MB.';
 &nbsp;
   if (!idAutor) return 'Selecciona un autor.';
   if (idAutor === NUEVO) {
@@ -424,7 +424,7 @@ export function validarLibroNuevo({ libro, idAutor, autorNuevo, idCategoria, cat
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-08T21:12:57.929Z
+                at 2026-12-08T23:59:34.123Z
             </div>
         <script src="../../prettify.js"></script>
         <script>
