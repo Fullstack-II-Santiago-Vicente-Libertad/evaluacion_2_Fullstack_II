@@ -1,4 +1,3 @@
-import listaProductos from './productos';
 import { detalleCarrito } from './carrito';
 import { validarContacto, validarEnvio } from './validaciones';
 
@@ -15,27 +14,10 @@ function guardar(clave, datos) {
   localStorage.setItem(clave, JSON.stringify(datos));
 }
 
-// Las claves de esta versión separan sus datos de los de la tienda anterior.
-export function obtenerProductos() {
-  // Completar categorías de compras anteriores sin perder el stock guardado.
-  return leer('booksy_simple_productos', listaProductos).map((producto) => ({
-    ...producto,
-    categoria: producto.categoria || listaProductos.find((libro) => libro.id === producto.id)?.categoria || 'Sin categoría',
-  }));
-}
-// Agrega al catálogo de la tienda un libro registrado en Booksy (con su portada y stock).
-// Devuelve el catálogo actualizado para que App lo pase a las páginas.
-export function agregarAlCatalogo(libro) {
-  const productos = obtenerProductos();
-  const producto = { ...libro, id: Math.max(0, ...productos.map((item) => item.id)) + 1 };
-  const actualizados = [...productos, producto];
-  guardar('booksy_simple_productos', actualizados);
-  return actualizados;
-}
 export function obtenerPedidos() { return leer('booksy_simple_pedidos', []); }
 export function obtenerMensajes() { return leer('booksy_simple_mensajes', []); }
-export function obtenerCarrito() { return leer('booksy_simple_carrito', []); }
-export function guardarCarrito(carrito) { guardar('booksy_simple_carrito', carrito); }
+export function obtenerCarrito() { return leer('booksy_carrito_sqlite_v1', []); }
+export function guardarCarrito(carrito) { guardar('booksy_carrito_sqlite_v1', carrito); }
 
 export function obtenerDatosCompra() {
   try { return JSON.parse(sessionStorage.getItem('booksy_simple_checkout')) || null; }
@@ -60,10 +42,9 @@ export function guardarMensaje(datos) {
   return mensaje;
 }
 
-export function crearPedido(carrito, datos) {
+export function crearPedido(carrito, datos, productos) {
   const error = validarEnvio(datos);
   if (error) throw new Error(error);
-  const productos = obtenerProductos();
   const detalle = detalleCarrito(carrito, productos);
   if (!carrito.length || detalle.length !== carrito.length) throw new Error('Revisa los productos de tu carrito.');
   if (detalle.some((item) => !Number.isInteger(item.cantidad) || item.cantidad < 1 || item.cantidad > item.producto.stock)) {
@@ -81,11 +62,7 @@ export function crearPedido(carrito, datos) {
     cliente: { ...datos, nombre: datos.nombre.trim(), correo: datos.correo.trim().toLowerCase() },
     items, subtotal, envio, total: subtotal + envio, estado: 'Pagado',
   };
-  const nuevosProductos = productos.map((producto) => {
-    const item = carrito.find((elemento) => elemento.productoId === producto.id);
-    return item ? { ...producto, stock: producto.stock - item.cantidad } : producto;
-  });
-  guardar('booksy_simple_productos', nuevosProductos);
+  pedido.catalogo = 'sqlite';
   guardar('booksy_simple_pedidos', [...pedidos, pedido]);
   return pedido;
 }

@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, Route, Routes } from 'react-router-dom';
-import { Container } from 'react-bootstrap';
+import { Alert, Button, Container } from 'react-bootstrap';
 import Navegacion from './componentes/Navegacion';
 import PiePagina from './componentes/PiePagina';
 import Inicio from './paginas/Inicio';
@@ -19,11 +19,49 @@ import RegistrarLibro from './paginas/RegistrarLibro';
 import { AuthProvider } from './contexto/AuthContext';
 import AvisoGlobal from './componentes/AvisoGlobal';
 import { agregarProducto, cambiarCantidad } from './datos/carrito';
-import { obtenerProductos, obtenerCarrito, guardarCarrito, crearPedido, agregarAlCatalogo } from './datos/tienda';
+import { obtenerCarrito, guardarCarrito, crearPedido } from './datos/tienda';
+
+import { obtenerLibros } from './api/libros';
+import { mensajeDeError } from './api/axiosConfig';
+import { productoApi } from './datos/productoApi';
 
 function App() {
   // El padre comparte los datos con los hijos mediante props.
-  const [productos, setProductos] = useState(obtenerProductos);
+  const [libros, setLibros] = useState([]);
+  const [error, setError] = useState('');
+  const [cargando, setCargando] = useState(true);
+  const [intento, setIntento] = useState(0);
+  const revision = useRef(0);
+  const productos = libros.map(productoApi);
+
+  useEffect(() => {
+    let activo = true;
+    const lectura = revision.current;
+    obtenerLibros().then((lista) => {
+      if (activo && lectura === revision.current) setLibros(lista);
+    }).catch((e) => {
+      if (activo) setError(mensajeDeError(e));
+    }).finally(() => {
+      if (activo) setCargando(false);
+    });
+    return () => { activo = false; };
+  }, [intento]);
+
+  function reintentar() {
+    setCargando(true);
+    setError('');
+    setIntento(i => i + 1);
+  }
+
+  function guardarLibro(libro) {
+    revision.current++;
+    setLibros((lista) => [...lista.filter((item) => item.idLibro !== libro.idLibro), libro]);
+  }
+  function quitarLibro(id) {
+    revision.current++;
+    setLibros((lista) => lista.filter((item) => item.idLibro !== id));
+    setCarrito((lista) => lista.filter((item) => item.productoId !== id));
+  }
   const [carrito, setCarrito] = useState(obtenerCarrito);
 
   // Cuando cambia el estado, conservamos una copia en el navegador.
@@ -37,8 +75,7 @@ function App() {
     setCarrito(cambiarCantidad(carrito, producto, cantidad));
   }
   function comprar(datos) {
-    const pedido = crearPedido(carrito, datos);
-    setProductos(obtenerProductos());
+    const pedido = crearPedido(carrito, datos, productos);
     setCarrito([]);
     return pedido;
   }
@@ -48,9 +85,10 @@ function App() {
     <Navegacion cantidad={cantidad} />
     <AvisoGlobal />
     <Container as="main" className="py-4 mb-4">
-      <Routes>
+      {error && <Alert variant="danger">{error} <Button onClick={reintentar}>Reintentar</Button></Alert>}
+      {cargando ? <p>Cargando catálogo…</p> : <Routes>
         <Route path="/" element={<Inicio productos={productos} carrito={carrito} onAgregar={agregar} />} />
-        <Route path="/productos" element={<Productos productos={productos} carrito={carrito} onAgregar={agregar} />} />
+        <Route path="/productos" element={<Productos onGuardado={guardarLibro} onEliminado={quitarLibro} productos={productos} carrito={carrito} onAgregar={agregar} />} />
         <Route path="/productos/:id" element={<DetalleProducto productos={productos} carrito={carrito} onAgregar={agregar} />} />
         <Route path="/nosotros" element={<Nosotros />} />
         <Route path="/contacto" element={<Contacto />} />
@@ -61,9 +99,9 @@ function App() {
         <Route path="/login" element={<Login />} />
         <Route path="/registro" element={<Registro />} />
         <Route path="/recuperar-password" element={<RecuperarPassword />} />
-        <Route path="/libros/nuevo" element={<RegistrarLibro onRegistrado={(libro) => setProductos(agregarAlCatalogo(libro))} />} />
+        <Route path="/libros/nuevo" element={<RegistrarLibro onRegistrado={guardarLibro} />} />
         <Route path="*" element={<><h1>Página no encontrada</h1><Link to="/">Volver al inicio</Link></>} />
-      </Routes>
+      </Routes>}
     </Container>
     <PiePagina completo />
   </div></AuthProvider>;

@@ -8,7 +8,7 @@ export default [
   { files: ['*.cjs'], languageOptions: { globals: globals.node } },
   {
     files: ['test/**/*.{js,jsx}'],
-    languageOptions: { globals: { ...globals.browser, ...globals.jasmine } },
+    languageOptions: { globals: { ...globals.browser, ...globals.jest } },
   },
   {
     files: ['**/*.{js,jsx}'],

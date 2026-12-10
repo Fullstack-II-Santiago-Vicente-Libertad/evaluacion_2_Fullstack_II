@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { apiUrl } from './apiUrl';
 
 const TOKEN_KEY = 'booksy_token';
 const USUARIO_KEY = 'booksy_usuario';
@@ -20,7 +21,7 @@ export const eliminarUsuario = () => localStorage.removeItem(USUARIO_KEY);
 // En desarrollo, Vite redirige /api a http://localhost:8081 (ver vite.config.js).
 // Se puede sobrescribir con la variable VITE_API_URL.
 const api = axios.create({
-  baseURL: import.meta.env?.VITE_API_URL ?? '/api/v2',
+  baseURL: apiUrl,
   headers: { 'Content-Type': 'application/json' },
   timeout: 10000,
 });

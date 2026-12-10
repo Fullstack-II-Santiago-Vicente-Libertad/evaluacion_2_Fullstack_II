@@ -22,7 +22,7 @@ export const registrar = async ({ nombre, email, password, confirmarPassword }) 
 };
 
 // Respuesta: { mensaje }
-export const recuperarPassword = async ({ email, password, confirmarPassword }) => {
-  const { data } = await api.post('/auth/recuperar-password', { email, password, confirmarPassword });
+export const recuperarPassword = async ({ email, passwordActual, password, confirmarPassword }) => {
+  const { data } = await api.post('/auth/recuperar-password', { email, passwordActual, password, confirmarPassword });
   return data;
 };

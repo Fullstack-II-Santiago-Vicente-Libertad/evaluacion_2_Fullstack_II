@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import TarjetaProducto from '../src/componentes/TarjetaProducto';
 import Productos from '../src/paginas/Productos';
-import { obtenerProductos } from '../src/datos/tienda';
+import { obtenerProductos } from './catalogoPrueba';
 import CampoPassword from '../src/componentes/CampoPassword';
 import RequisitosPassword, { IndicadorCoinciden } from '../src/componentes/RequisitosPassword';
 import Registro from '../src/paginas/Registro';
@@ -50,11 +50,12 @@ describe('Componentes del catálogo', () => {
     expect(screen.getAllByRole('button', { name: 'Añadir al carrito' }).length).toBe(10);
   });
   it('el botón de la tarjeta llama al callback y confirma junto al libro', () => {
-    const agregar = jasmine.createSpy('agregar');
+    const agregar = jest.fn();
     const producto = obtenerProductos()[0];
     conRouter(<TarjetaProducto producto={producto} onAgregar={agregar} />);
     fireEvent.click(screen.getByRole('button', { name: 'Añadir al carrito' }));
-    expect(agregar).toHaveBeenCalledOnceWith(producto);
+    expect(agregar).toHaveBeenCalledTimes(1);
+    expect(agregar).toHaveBeenCalledWith(producto);
     expect(screen.getByRole('status').textContent).toContain('añadido al carrito');
     expect(screen.getByRole('status').closest('.tarjeta-producto')).not.toBeNull();
   });

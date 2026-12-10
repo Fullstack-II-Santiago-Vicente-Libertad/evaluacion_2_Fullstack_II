@@ -4,7 +4,7 @@ import Imagen from './Imagen';
 import AgregarAlCarrito from './AgregarAlCarrito';
 import { pesos } from '../datos/carrito';
 
-function TarjetaProducto({ producto, cantidadEnCarrito = 0, onAgregar }) {
+function TarjetaProducto({ producto, cantidadEnCarrito = 0, onAgregar, children }) {
   return (
     <Card className="h-100 tarjeta-producto">
       <div className="p-3">
@@ -15,6 +15,7 @@ function TarjetaProducto({ producto, cantidadEnCarrito = 0, onAgregar }) {
         <Card.Text>{producto.autor}</Card.Text>
         <p className="precio">{pesos(producto.precio)}</p>
         <div className="mt-auto"><AgregarAlCarrito producto={producto} cantidadEnCarrito={cantidadEnCarrito} onAgregar={onAgregar} /></div>
+        {children}
       </Card.Body>
     </Card>
   );

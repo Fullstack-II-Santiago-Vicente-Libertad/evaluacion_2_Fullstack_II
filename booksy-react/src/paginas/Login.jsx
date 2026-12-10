@@ -44,7 +44,7 @@ function Login() {
     <Form onSubmit={enviarFormulario} noValidate>
       <CampoCorreo id="login-correo" value={correo} onChange={setCorreo} mostrarError={intentado} />
       <CampoPassword id="login-password" label="Contraseña" value={password} onChange={setPassword} autoComplete="current-password" />
-      <div className="text-end mb-3"><Link to="/recuperar-password">¿Olvidaste tu contraseña?</Link></div>
+      <div className="text-end mb-3"><Link to="/recuperar-password">Cambiar mi contraseña</Link></div>
       {error && <Alert variant="danger" role="alert">{error}</Alert>}
       <Button type="submit" className="w-100" disabled={enviando}>{enviando ? 'Ingresando…' : 'Iniciar sesión'}</Button>
     </Form>

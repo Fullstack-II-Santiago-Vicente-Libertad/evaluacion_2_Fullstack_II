@@ -157,7 +157,9 @@ function FormularioLibro({ onRegistrado }) {
 
       // 5. POST libro, relacionado con el autor y la categoría.
       const precio = Number(libro.precio);
-      await crearLibro({
+      const creado = await crearLibro({
+        imagen,
+        stock: Number(libro.stock),
         isbn,
         titulo,
         precio,
@@ -168,16 +170,8 @@ function FormularioLibro({ onRegistrado }) {
         categoria: { idCategoria: categoria.idCategoria },
       });
 
-      // 6. Se agrega al catálogo de la tienda con su portada y stock.
-      onRegistrado({
-        isbn,
-        nombre: titulo,
-        autor: nombreAutor(autor),
-        categoria: categoria.nombre,
-        precio,
-        imagen,
-        stock: Number(libro.stock),
-      });
+    // 6. Se agrega al catálogo el libro guardado por Spring, con su idLibro.
+    onRegistrado(creado);
 
       // El formulario queda vacío y se reemplaza por la confirmación.
       setRegistrado(titulo);

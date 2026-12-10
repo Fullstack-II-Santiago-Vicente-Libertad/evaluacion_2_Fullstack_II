@@ -40,7 +40,6 @@ function renderComo(rol, onRegistrado) {
   </MemoryRouter>);
 }
 
-// En Jasmine, expect() no lanza errores, así que waitFor necesita una condición que lance.
 const esperarHasta = (condicion) => waitFor(() => { if (!condicion()) throw new Error('Aún no se cumple'); });
 
 const escribir = (etiqueta, valor) => fireEvent.change(screen.getByLabelText(etiqueta), { target: { value: valor } });
@@ -57,7 +56,7 @@ function llenarLibro() {
 describe('Página Registrar libro', () => {
   const adapterOriginal = api.defaults.adapter;
   const adapterAxiosOriginal = axios.defaults.adapter;
-  beforeEach(() => { localStorage.clear(); spyOn(window, 'scrollTo'); });
+  beforeEach(() => { localStorage.clear(); jest.spyOn(window, 'scrollTo').mockImplementation(() => {}); });
   afterEach(() => { cleanup(); api.defaults.adapter = adapterOriginal; axios.defaults.adapter = adapterAxiosOriginal; localStorage.clear(); });
 
   it('pide iniciar sesión si no hay sesión', () => {
@@ -95,7 +94,7 @@ describe('Página Registrar libro', () => {
 
   it('sube la portada, crea el autor nuevo, luego el libro y lo agrega al catálogo', async () => {
     const llamadas = simularApi();
-    const onRegistrado = jasmine.createSpy('onRegistrado');
+    const onRegistrado = jest.fn();
     renderComo('ADMIN', onRegistrado);
     await screen.findByLabelText('Autor *');
     const portada = llenarLibro();
@@ -110,16 +109,15 @@ describe('Página Registrar libro', () => {
     const posts = llamadas.filter((l) => l.metodo === 'POST');
     expect(posts.map((l) => l.url)).toEqual(['/local/portadas', '/autores', '/libros']);
     expect(posts[0].body).toBe(portada);
-    expect(posts[1].body).toEqual(jasmine.objectContaining({ nombre: 'Gabriela', apellido: 'Mistral', nacionalidad: 'Chile' }));
-    expect(posts[2].body).toEqual(jasmine.objectContaining({
+    expect(posts[1].body).toEqual(expect.objectContaining({ nombre: 'Gabriela', apellido: 'Mistral', nacionalidad: 'Chile' }));
+    expect(posts[2].body).toEqual(expect.objectContaining({
       titulo: 'Libro de prueba', isbn: '978-0-00-000000-1', precio: 15990,
       autor: { idAutor: 50 }, categoria: { idCategoria: 3 }, descripcion: null, urlDescarga: null,
     }));
-    await esperarHasta(() => onRegistrado.calls.count() === 1);
-    expect(onRegistrado).toHaveBeenCalledWith({
-      isbn: '978-0-00-000000-1', nombre: 'Libro de prueba', autor: 'Gabriela Mistral', categoria: 'Novela',
-      precio: 15990, imagen: '/assets/libro-de-prueba.jpg', stock: 5,
-    });
+    await esperarHasta(() => onRegistrado.mock.calls.length === 1);
+    expect(onRegistrado).toHaveBeenCalledWith(expect.objectContaining({
+      idLibro: 70, titulo: 'Libro de prueba', imagen: '/assets/libro-de-prueba.jpg', stock: 5,
+    }));
 
     // Tras registrar se oculta el formulario y se ofrece volver al listado.
     expect((await screen.findByText('¡Tu libro ha sido registrado!'))).toBeTruthy();

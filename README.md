@@ -6,9 +6,10 @@ Tienda de libros de autores chilenos hecha con React, React Bootstrap y React Ro
 
 ## Instalar y ejecutar
 
-Requisitos: Node.js 24, npm y Google Chrome para la demostración de pruebas.
+Requisitos: Node.js 24 y npm. Arranca los dos servicios Spring para probar la integración.
 
 ```bash
+cd booksy-react
 npm ci
 npm start
 ```
@@ -21,21 +22,13 @@ npm run build
 npm test
 ```
 
-ESLint revisa el código, Vite genera la versión de producción en `dist` y Karma ejecuta Jasmine en ChromeHeadless.
-
-Para mostrar la ventana de Chrome durante la presentación:
-
-```bash
-npm run test:watch
-```
-
-Si Chrome está instalado en una ubicación especial, indicar su ejecutable con `CHROME_BIN`. Como alternativa para ejecutar la lógica y el DOM sin Chrome, se conserva `npm run test:dom`. jsdom no comprueba el diseño visual.
+Jest ejecuta las pruebas con jsdom y Testing Library. Para repetir los casos al guardar, usa `npm run test:watch`.
 
 ## Pantallas y alcance
 
 La navegación principal contiene Inicio, Catálogo, Nosotros, Contacto y Carrito. Desde el catálogo se abre el detalle de cada libro. Desde el carrito se continúa al checkout, donde se ingresan nombre, teléfono, correo y opción de entrega. La compra muestra un resumen; un rechazo simulado permite reintentar.
 
-El proyecto no incluye cuentas, registro, perfil, administración, blog, ofertas ni descuentos. Cada libro tiene un precio único. El correo del checkout se conserva en el pedido; esta simulación no envía correos ni realiza cobros.
+El catálogo se carga desde Spring. El registro y el login usan Axios. La ruta `/libros/nuevo` requiere rol ADMIN; la edición y eliminación se realizan desde las tarjetas del catálogo. El checkout simula el pago localmente.
 
 ## Estructura
 
@@ -45,12 +38,12 @@ El proyecto no incluye cuentas, registro, perfil, administración, blog, ofertas
 | `src/main.jsx` | Importar Bootstrap y montar React con BrowserRouter. |
 | `src/componentes` | Navegación, tarjetas, botón con confirmación, imagen, campos y resumen. |
 | `src/paginas` | Vistas de la tienda y de la compra. |
-| `src/datos/productos.js` | Catálogo inicial de diez libros, con categoría, precio y stock. |
+| `src/datos/productos.js` | Datos de ejemplo para las pruebas. |
 | `src/datos/carrito.js` | Cantidades, control de stock y totales. |
 | `src/datos/tienda.js` | Guardar carrito, stock, pedidos, mensajes y borrador de compra. |
 | `src/datos/validaciones.js` | Validaciones de contacto y checkout. |
-| `test` | Casos de Jasmine para lógica, componentes y flujos integrados. |
-| `karma.conf.cjs` | Ejecutar Jasmine, transformar JSX y generar cobertura. |
+| `test` | Casos de Jest para lógica, componentes y flujos integrados. |
+| `jest.config.cjs` | Ejecutar Jest con transformación de JSX y entorno DOM. |
 | `docs` | ERS, informe de pruebas, checklist y guía de presentación. |
 
 ## Cómo se explica la búsqueda
@@ -78,19 +71,4 @@ Añadir al carrito no descuenta el inventario guardado. Una compra aprobada desc
 
 ## Pruebas y rúbrica
 
-La suite contiene **12 casos en cuatro secciones: 9 pruebas de lógica y componentes y 3 de integración**. Cada caso corresponde a un `it`, aunque contenga varias expectativas.
-
-| Archivo | Casos |
-| --- | ---: |
-| `test/validaciones.spec.js` | 3 |
-| `test/datos.spec.js` | 3 |
-| `test/componentes.spec.jsx` | 3 |
-| `test/flujos.spec.jsx` | 3 |
-
-El spy de Jasmine simula el callback de añadir al carrito y comprueba sus argumentos sin depender de un servidor. `coverage/index.html` permite revisar líneas y ramas por archivo; `coverage/coverage-summary.json` contiene las cifras. `docs/resultados_pruebas.txt` registra la ejecución de esta versión.
-
-La pauta solicita arquitectura, props y estado, Bootstrap y responsividad, al menos diez pruebas exitosas, mocks y análisis de cobertura. Estas capacidades se conservan en el alcance reducido. Durante la presentación también hay que explicar el código, ejecutar las pruebas con el navegador visible y demostrar la adaptación a distintos anchos. La pauta adjunta suma 80% y no indica un mínimo de cobertura.
-
-## Entrega
-
-El ZIP incluye código, dependencias declaradas y lockfile, imágenes, pruebas, cobertura y documentación actualizada. Se excluyen `node_modules` y `dist`. No se necesitan cuentas de demostración.
+Ejecuta `npm test` para las cinco suites de validaciones, datos, componentes, compra y alta administrativa. Los dobles de Axios permiten simular respuestas sin arrancar Spring. Usa la tienda con los servicios activos para demostrar el ciclo real GET, POST, PUT y DELETE y consultar los cambios en SQLite.
