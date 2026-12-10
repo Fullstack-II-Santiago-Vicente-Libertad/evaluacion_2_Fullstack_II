@@ -3,3 +3,11 @@ Imágenes de Booksy
 Los productos usan rutas como /assets/bonsai.jpg.
 Para agregar una portada, copia el archivo a public/assets y escribe su ruta en el panel.
 Si una imagen no se encuentra, se muestra un aviso en su lugar.
+
+Portadas incorporadas al catálogo de demostración (fuentes por obra):
+Desolación — https://www.universitaria.cl/product/desolacion/
+Poemas y antipoemas — https://libreria.udp.cl/producto/poemas-y-antipoemas/
+Veinte poemas de amor y una canción desesperada — https://books.apple.com/cl/book/id1506205542
+Tengo miedo torero — https://books.apple.com/cl/book/id6782769938
+Papelucho — https://books.apple.com/cl/book/id1541044187
+La reina Isabel cantaba rancheras — https://books.apple.com/cl/book/id1440338502
